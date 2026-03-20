@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水電報價助手 - 專業版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f8fafc; }
+        .active-nav { color: #2563eb; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        select { appearance: none; -webkit-appearance: none; }
+    </style>
+</head>
+<body class="min-h-screen pb-24">
+
+    <!-- Top Bar -->
+    <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-30">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 id="app-title" class="text-lg font-bold">水電報價助手</h1>
+            <div id="online-status" class="text-xs bg-blue-500 px-2 py-1 rounded">離線模式可用</div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 max-w-4xl">
+
+        <!-- 1. 報價頁面 (Quote Page) -->
+        <section id="tab-quote" class="tab-content active space-y-4">
+            <div class="bg-white p-5 rounded-xl shadow-sm space-y-4">
+                <h3 class="font-bold border-l-4 border-blue-500 pl-2 text-blue-700">客戶資訊</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input type="text" id="q-clientName" placeholder="客戶姓名" class="border p-2 rounded-lg w-full focus:ring-2 focus:ring-blue-400 outline-none">
+                    <input type="tel" id="q-clientPhone" placeholder="聯絡電話" class="border p-2 rounded-lg w-full focus:ring-2 focus:ring-blue-400 outline-none">
+                    <input type="text" id="q-address" placeholder="施工地址" class="md:col-span-2 border p-2 rounded-lg w-full focus:ring-2 focus:ring-blue-400 outline-none">
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold border-l-4 border-blue-500 pl-2 text-blue-700">報價項目清單</h3>
+                    <button onclick="addQuoteItem()" class="text-sm bg-blue-600 text-white px-4 py-2 rounded-full font-bold shadow-sm hover:bg-blue-700 transition">
+                        + 新增項目
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-gray-400 border-b">
+                                <th class="py-2 text-left w-8">#</th>
+                                <th class="py-2 text-left">項目名稱 (下拉或搜尋)</th>
+                                <th class="py-2 text-center w-16">單位</th>
+                                <th class="py-2 text-center w-20">數量</th>
+                                <th class="py-2 text-right w-24">單價</th>
+                                <th class="py-2 text-right w-24">小計</th>
+                                <th class="py-2 w-8"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="quote-items-list">
+                            <!-- JS Inject -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-6 text-right border-t pt-4">
+                    <span class="text-gray-500 mr-4">總計金額</span>
+                    <span id="q-grand-total" class="text-2xl font-bold text-blue-600">$ 0</span>
+                </div>
+            </div>
+
+            <button onclick="saveAndShowPreview()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg flex justify-center items-center gap-2 hover:bg-blue-700 active:scale-95 transition">
+                <i data-lucide="file-check"></i> 預覽並產生 PDF
+            </button>
+        </section>
+
+        <!-- 2. 歷史記錄 (History) -->
+        <section id="tab-history" class="tab-content space-y-4">
+            <h2 class="text-xl font-bold text-gray-700 mb-4 px-2">歷史報價記錄</h2>
+            <div id="history-container" class="space-y-3">
+                <!-- JS Inject -->
+            </div>
+        </section>
+
+        <!-- 3. 項目庫管理 (Items CRUD) -->
+        <section id="tab-items" class="tab-content space-y-4">
+            <div class="flex justify-between items-center px-2">
+                <h2 class="text-xl font-bold text-gray-700">工程項目管理庫</h2>
+                <button onclick="openItemModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm">新增標準項目</button>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden border">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-gray-500 text-xs">
+                        <tr>
+                            <th class="p-4">項目說明</th>
+                            <th class="p-4 w-20">單位</th>
+                            <th class="p-4 w-24">預設單價</th>
+                            <th class="p-4 w-20">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="base-items-list">
+                        <!-- JS Inject -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. 設定頁面 (Settings) -->
+        <section id="tab-settings" class="tab-content space-y-4">
+            <h2 class="text-xl font-bold text-gray-700 px-2">系統設定</h2>
+            <div class="bg-white p-6 rounded-xl shadow-sm border space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">PDF 報價單標題</label>
+                    <input type="text" id="set-companyName" placeholder="例如：蕭大專業水電工程" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-gray-300 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">聯絡電話 (顯示於 PDF)</label>
+                    <input type="text" id="set-companyPhone" placeholder="09xx-xxx-xxx" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-gray-300 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">地址 (顯示於 PDF)</label>
+                    <input type="text" id="set-companyAddress" placeholder="通訊地址" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-gray-300 outline-none">
+                </div>
+                <button onclick="saveSettings()" class="w-full bg-gray-800 text-white py-3 rounded-lg font-bold hover:bg-black transition">儲存設定</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-40 flex justify-around items-center p-2 no-print">
+        <button onclick="switchTab('quote')" class="nav-item flex flex-col items-center p-2 active-nav transition" id="nav-quote">
+            <i data-lucide="file-plus"></i>
+            <span class="text-[10px] mt-1 font-medium">建立報價</span>
+        </button>
+        <button onclick="switchTab('history')" class="nav-item flex flex-col items-center p-2 text-gray-400 transition" id="nav-history">
+            <i data-lucide="history"></i>
+            <span class="text-[10px] mt-1 font-medium">歷史記錄</span>
+        </button>
+        <button onclick="switchTab('items')" class="nav-item flex flex-col items-center p-2 text-gray-400 transition" id="nav-items">
+            <i data-lucide="database"></i>
+            <span class="text-[10px] mt-1 font-medium">項目庫</span>
+        </button>
+        <button onclick="switchTab('settings')" class="nav-item flex flex-col items-center p-2 text-gray-400 transition" id="nav-settings">
+            <i data-lucide="settings"></i>
+            <span class="text-[10px] mt-1 font-medium">系統設定</span>
+        </button>
+    </nav>
+
+    <!-- Modal: Add/Edit Base Item -->
+    <div id="item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <h3 id="modal-title" class="text-lg font-bold mb-4">編輯工程項目</h3>
+            <input type="hidden" id="edit-item-id">
+            <div class="space-y-4">
+                <input type="text" id="m-desc" placeholder="項目說明" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" id="m-unit" placeholder="單位 (如：式、組)" class="border p-2 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                    <input type="number" id="m-price" placeholder="單價" class="border p-2 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                </div>
+                <div class="flex gap-2 mt-4">
+                    <button onclick="saveBaseItem()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg font-bold hover:bg-blue-700 transition">儲存</button>
+                    <button onclick="closeItemModal()" class="flex-1 bg-gray-100 text-gray-600 py-2 rounded-lg hover:bg-gray-200 transition">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Preview Overlay -->
+    <div id="pdf-overlay" class="hidden fixed inset-0 bg-black/80 z-50 overflow-y-auto p-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex justify-between items-center text-white mb-4">
+                <h3 class="font-bold">報價單預覽</h3>
+                <div class="flex gap-2">
+                    <button onclick="generatePDF()" class="bg-green-600 px-4 py-2 rounded-lg font-bold text-sm shadow hover:bg-green-700">確認並下載 PDF</button>
+                    <button onclick="closePdfPreview()" class="bg-red-500 px-4 py-2 rounded-lg font-bold text-sm shadow hover:bg-red-600">關閉</button>
+                </div>
+            </div>
+            <!-- The PDF Content -->
+            <div id="pdf-render-area" class="bg-white p-12 text-black shadow-2xl min-h-[1122px] w-[794px] mx-auto overflow-hidden">
+                <div class="flex justify-between items-start border-b-4 border-blue-600 pb-6 mb-8">
+                    <div>
+                        <h1 id="pdf-header-name" class="text-3xl font-black text-blue-800 tracking-wider">工程報價單</h1>
+                        <p class="text-sm mt-2 text-gray-500 font-medium">日期：<span id="pdf-date"></span></p>
+                        <p class="text-sm text-gray-500 font-medium">單號：<span id="pdf-no"></span></p>
+                    </div>
+                    <div class="text-right">
+                        <h2 id="pdf-comp-name" class="font-bold text-xl"></h2>
+                        <p id="pdf-comp-phone" class="text-sm"></p>
+                        <p id="pdf-comp-addr" class="text-sm"></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-8 mb-10">
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <p class="text-[10px] text-gray-400 font-bold uppercase mb-1">客戶資訊 Client Info</p>
+                        <p id="pdf-c-name" class="font-bold text-lg"></p>
+                        <p id="pdf-c-phone" class="text-gray-600"></p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <p class="text-[10px] text-gray-400 font-bold uppercase mb-1">施工地點 Site Address</p>
+                        <p id="pdf-c-addr" class="text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <table class="w-full mb-10 text-sm">
+                    <thead>
+                        <tr class="bg-gray-800 text-white">
+                            <th class="p-3 text-left w-12">項次</th>
+                            <th class="p-3 text-left">工程項目說明</th>
+                            <th class="p-3 text-center w-16">單位</th>
+                            <th class="p-3 text-center w-16">數量</th>
+                            <th class="p-3 text-right w-24">單價</th>
+                            <th class="p-3 text-right w-24">小計</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdf-table-body">
+                        <!-- JS Inject -->
+                    </tbody>
+                </table>
+
+                <div class="flex justify-end mt-10">
+                    <div class="w-1/3 border-t-2 border-black pt-4">
+                        <div class="flex justify-between font-bold text-xl">
+                            <span>總計金額</span>
+                            <span id="pdf-grand-total" class="text-blue-700"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer with Signature -->
+                <div class="mt-32 border-t pt-8 flex justify-between items-end">
+                    <div class="text-xs text-gray-400 leading-6">
+                        <p class="font-bold text-gray-600 mb-1 text-sm underline">備註說明：</p>
+                        <p>1. 本報價單有效期限為開立日起 30 天內。</p>
+                        <p>2. 如確認施工，請於右側簽名後回傳確認。</p>
+                        <p>3. 施工期間如有變更項目，費用另行計算。</p>
+                    </div>
+                    <div class="text-lg font-bold border-b-2 border-black pb-2 px-4 mb-2">
+                        客戶確認簽名：____________________
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datalist for Auto-complete -->
+    <datalist id="base-items-datalist"></datalist>
+
+    <script>
+        // --- 核心變數 ---
+        let db;
+        let currentQuoteItems = [];
+        let baseItems = [];
+        let appSettings = {
+            companyName: '蕭大專業水電工程',
+            companyPhone: '09xx-xxx-xxx',
+            companyAddress: '請至設定頁面更改地址'
+        };
+
+        // --- IndexedDB 初始化 ---
+        const initDB = () => {
+            const req = indexedDB.open('SmartPlumbingDB', 2);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('base_items')) db.createObjectStore('base_items', { keyPath: 'id', autoIncrement: true });
+                if (!db.objectStoreNames.contains('quotes')) db.createObjectStore('quotes', { keyPath: 'id', autoIncrement: true });
+                if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
+            };
+            req.onsuccess = (e) => {
+                db = e.target.result;
+                loadBaseItems();
+                loadSettings();
+                loadHistory();
+            };
+        };
+
+        // --- 頁面切換 ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active-nav', 'text-blue-600'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.add('text-gray-400'));
+            
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            const nav = document.getElementById(`nav-${tabId}`);
+            nav.classList.add('active-nav', 'text-blue-600');
+            nav.classList.remove('text-gray-400');
+            lucide.createIcons();
+        }
+
+        // --- 報價邏輯 ---
+        function addQuoteItem() {
+            currentQuoteItems.push({ description: '', unit: '式', qty: 1, price: 0 });
+            renderQuoteItems();
+        }
+
+        function renderQuoteItems() {
+            const container = document.getElementById('quote-items-list');
+            container.innerHTML = '';
+            let grandTotal = 0;
+
+            // 產生數量選單的 HTML
+            const getQtyOptions = (selected) => {
+                let options = '';
+                for (let i = 1; i <= 50; i++) {
+                    options += `<option value="${i}" ${selected == i ? 'selected' : ''}>${i}</option>`;
+                }
+                return options;
+            };
+
+            currentQuoteItems.forEach((item, idx) => {
+                const subtotal = item.qty * item.price;
+                grandTotal += subtotal;
+                const tr = document.createElement('tr');
+                tr.className = "border-b hover:bg-blue-50/30 transition";
+                tr.innerHTML = `
+                    <td class="py-4 text-gray-400 text-xs">${idx + 1}</td>
+                    <td class="py-2">
+                        <input type="text" list="base-items-datalist" value="${item.description}" 
+                            onchange="onQuoteItemNameChange(${idx}, this.value)" 
+                            class="w-full border p-1 rounded focus:ring-1 focus:ring-blue-300 outline-none text-sm font-medium" placeholder="點擊選擇或搜尋">
+                    </td>
+                    <td class="py-2">
+                        <input type="text" value="${item.unit}" onchange="updateQItem(${idx}, 'unit', this.value)" class="w-full text-center border p-1 rounded outline-none text-xs">
+                    </td>
+                    <td class="py-2 px-1">
+                        <select onchange="updateQItem(${idx}, 'qty', this.value)" class="w-full border p-1 rounded bg-white text-center text-sm">
+                            ${getQtyOptions(item.qty)}
+                        </select>
+                    </td>
+                    <td class="py-2">
+                        <input type="number" value="${item.price}" onchange="updateQItem(${idx}, 'price', this.value)" class="w-full text-right border p-1 rounded outline-none text-sm">
+                    </td>
+                    <td class="py-4 text-right font-bold text-blue-600">$${subtotal.toLocaleString()}</td>
+                    <td class="py-4 text-right">
+                        <button onclick="removeQItem(${idx})" class="text-red-300 hover:text-red-500 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+            document.getElementById('q-grand-total').innerText = `$ ${grandTotal.toLocaleString()}`;
+            lucide.createIcons();
+        }
+
+        function onQuoteItemNameChange(idx, val) {
+            const found = baseItems.find(i => i.description === val);
+            if (found) {
+                currentQuoteItems[idx].description = found.description;
+                currentQuoteItems[idx].unit = found.unit;
+                currentQuoteItems[idx].price = found.price;
+            } else {
+                currentQuoteItems[idx].description = val;
+            }
+            renderQuoteItems();
+        }
+
+        function updateQItem(idx, field, val) {
+            currentQuoteItems[idx][field] = (field === 'qty' || field === 'price') ? parseFloat(val) || 0 : val;
+            renderQuoteItems();
+        }
+
+        function removeQItem(idx) {
+            currentQuoteItems.splice(idx, 1);
+            renderQuoteItems();
+        }
+
+        // --- 項目庫 CRUD ---
+        function openItemModal(id = null) {
+            document.getElementById('item-modal').classList.remove('hidden');
+            if (id) {
+                const item = baseItems.find(i => i.id === id);
+                document.getElementById('edit-item-id').value = id;
+                document.getElementById('m-desc').value = item.description;
+                document.getElementById('m-unit').value = item.unit;
+                document.getElementById('m-price').value = item.price;
+            } else {
+                document.getElementById('edit-item-id').value = '';
+                document.getElementById('m-desc').value = '';
+                document.getElementById('m-unit').value = '式';
+                document.getElementById('m-price').value = '';
+            }
+        }
+
+        function closeItemModal() { document.getElementById('item-modal').classList.add('hidden'); }
+
+        function saveBaseItem() {
+            const id = document.getElementById('edit-item-id').value;
+            const item = {
+                description: document.getElementById('m-desc').value,
+                unit: document.getElementById('m-unit').value,
+                price: parseFloat(document.getElementById('m-price').value) || 0
+            };
+            if(!item.description) return alert('請輸入項目說明');
+            const tx = db.transaction(['base_items'], 'readwrite');
+            const store = tx.objectStore('base_items');
+            if (id) {
+                item.id = parseInt(id);
+                store.put(item);
+            } else {
+                store.add(item);
+            }
+            tx.oncomplete = () => { loadBaseItems(); closeItemModal(); };
+        }
+
+        function deleteBaseItem(id) {
+            if (!confirm('確定刪除此項目？')) return;
+            const tx = db.transaction(['base_items'], 'readwrite');
+            tx.objectStore('base_items').delete(id);
+            tx.oncomplete = loadBaseItems;
+        }
+
+        function loadBaseItems() {
+            const tx = db.transaction(['base_items'], 'readonly');
+            tx.objectStore('base_items').getAll().onsuccess = (e) => {
+                baseItems = e.target.result;
+                const list = document.getElementById('base-items-list');
+                const datalist = document.getElementById('base-items-datalist');
+                list.innerHTML = '';
+                datalist.innerHTML = '';
+                baseItems.forEach(i => {
+                    const tr = document.createElement('tr');
+                    tr.className = "border-b text-sm hover:bg-gray-50 transition";
+                    tr.innerHTML = `
+                        <td class="p-4 font-bold text-gray-700">${i.description}</td>
+                        <td class="p-4 text-gray-500">${i.unit}</td>
+                        <td class="p-4 font-medium">$${i.price.toLocaleString()}</td>
+                        <td class="p-4 flex gap-3">
+                            <button onclick="openItemModal(${i.id})" class="text-blue-500 hover:text-blue-700 transition"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                            <button onclick="deleteBaseItem(${i.id})" class="text-red-400 hover:text-red-600 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                    `;
+                    list.appendChild(tr);
+                    const opt = document.createElement('option');
+                    opt.value = i.description;
+                    datalist.appendChild(opt);
+                });
+                lucide.createIcons();
+            };
+        }
+
+        // --- 設定管理 ---
+        function saveSettings() {
+            appSettings.companyName = document.getElementById('set-companyName').value;
+            appSettings.companyPhone = document.getElementById('set-companyPhone').value;
+            appSettings.companyAddress = document.getElementById('set-companyAddress').value;
+            const tx = db.transaction(['settings'], 'readwrite');
+            tx.objectStore('settings').put({ key: 'app_config', val: appSettings });
+            tx.oncomplete = () => {
+                document.getElementById('app-title').innerText = appSettings.companyName;
+                alert('系統設定已更新！');
+            }
+        }
+
+        function loadSettings() {
+            db.transaction(['settings'], 'readonly').objectStore('settings').get('app_config').onsuccess = (e) => {
+                if (e.target.result) {
+                    appSettings = e.target.result.val;
+                    document.getElementById('set-companyName').value = appSettings.companyName;
+                    document.getElementById('set-companyPhone').value = appSettings.companyPhone;
+                    document.getElementById('set-companyAddress').value = appSettings.companyAddress;
+                    document.getElementById('app-title').innerText = appSettings.companyName;
+                }
+            };
+        }
+
+        // --- PDF 產生與預覽 ---
+        function saveAndShowPreview() {
+            const clientName = document.getElementById('q-clientName').value;
+            if (!clientName || currentQuoteItems.length === 0) return alert('請填寫客戶姓名並至少新增一個項目');
+
+            const now = new Date();
+            const quote = {
+                clientName: clientName,
+                clientPhone: document.getElementById('q-clientPhone').value,
+                address: document.getElementById('q-address').value,
+                items: JSON.parse(JSON.stringify(currentQuoteItems)),
+                date: now.toLocaleDateString(),
+                timestamp: now.getTime(),
+                total: currentQuoteItems.reduce((s, i) => s + (i.qty * i.price), 0)
+            };
+
+            // Save to History DB
+            db.transaction(['quotes'], 'readwrite').objectStore('quotes').add(quote);
+
+            // Populate Preview Area
+            document.getElementById('pdf-comp-name').innerText = appSettings.companyName;
+            document.getElementById('pdf-comp-phone').innerText = '電話：' + appSettings.companyPhone;
+            document.getElementById('pdf-comp-addr').innerText = '地址：' + appSettings.companyAddress;
+            document.getElementById('pdf-c-name').innerText = quote.clientName;
+            document.getElementById('pdf-c-phone').innerText = quote.clientPhone;
+            document.getElementById('pdf-c-addr').innerText = quote.address;
+            document.getElementById('pdf-date').innerText = quote.date;
+            document.getElementById('pdf-no').innerText = 'QT-' + quote.timestamp.toString().slice(-6);
+            
+            const tbody = document.getElementById('pdf-table-body');
+            tbody.innerHTML = '';
+            quote.items.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-gray-100";
+                tr.innerHTML = `
+                    <td class="p-3 text-gray-400">${idx + 1}</td>
+                    <td class="p-3 font-medium">${item.description}</td>
+                    <td class="p-3 text-center">${item.unit}</td>
+                    <td class="p-3 text-center">${item.qty}</td>
+                    <td class="p-3 text-right">$${item.price.toLocaleString()}</td>
+                    <td class="p-3 text-right font-bold">$${(item.qty * item.price).toLocaleString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('pdf-grand-total').innerText = `$ ${quote.total.toLocaleString()}`;
+            
+            document.getElementById('pdf-overlay').classList.remove('hidden');
+            loadHistory();
+        }
+
+        function closePdfPreview() { document.getElementById('pdf-overlay').classList.add('hidden'); }
+
+        function generatePDF() {
+            const element = document.getElementById('pdf-render-area');
+            const name = document.getElementById('pdf-c-name').innerText;
+            const opt = {
+                margin: 0,
+                filename: `水電報價單_${name}_${new Date().toISOString().slice(0,10)}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        function loadHistory() {
+            if (!db) return;
+            db.transaction(['quotes'], 'readonly').objectStore('quotes').getAll().onsuccess = (e) => {
+                const list = e.target.result.reverse();
+                const container = document.getElementById('history-container');
+                container.innerHTML = list.length ? '' : '<p class="text-center text-gray-400 py-10">尚無歷史報價記錄</p>';
+                list.forEach(q => {
+                    const div = document.createElement('div');
+                    div.className = "bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-600 flex justify-between items-center hover:bg-gray-50 transition cursor-pointer";
+                    div.innerHTML = `
+                        <div>
+                            <p class="font-bold text-gray-800">${q.clientName}</p>
+                            <p class="text-xs text-gray-400">${q.date} · $${q.total.toLocaleString()}</p>
+                        </div>
+                        <button class="text-blue-500"><i data-lucide="chevron-right"></i></button>
+                    `;
+                    container.appendChild(div);
+                });
+                lucide.createIcons();
+            };
+        }
+
+        // --- 啟動 ---
+        window.onload = () => {
+            initDB();
+            addQuoteItem(); 
+        };
+    </script>
+</body>
+</html>
