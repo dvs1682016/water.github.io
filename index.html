@@ -3,82 +3,130 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>水電報價助手 - 專業版</title>
+    <title>水電報價助手 - 專業強化版</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
-        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f8fafc; }
-        .active-nav { color: #2563eb; }
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f1f5f9; }
         .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        select { appearance: none; -webkit-appearance: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        input:focus, select:focus { border-color: #2563eb; ring: 2px; ring-color: #bfdbfe; }
     </style>
 </head>
-<body class="min-h-screen pb-24">
+<body class="min-h-screen pb-20">
 
     <!-- Top Bar -->
-    <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-30">
-        <div class="container mx-auto flex justify-between items-center">
-            <h1 id="app-title" class="text-lg font-bold">水電報價助手</h1>
-            <div id="online-status" class="text-xs bg-blue-500 px-2 py-1 rounded">離線模式可用</div>
+    <header class="bg-blue-700 text-white p-4 shadow-lg sticky top-0 z-30">
+        <div class="container mx-auto flex justify-between items-center px-2">
+            <div>
+                <h1 id="app-title" class="text-xl font-bold">水電報價助手</h1>
+                <p class="text-[10px] opacity-80">專業工程估價系統 v2.0</p>
+            </div>
+            <div id="online-status" class="flex items-center gap-1 text-xs bg-blue-600 px-3 py-1.5 rounded-full border border-blue-400">
+                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                本地存儲模式
+            </div>
         </div>
     </header>
 
-    <main class="container mx-auto p-4 max-w-4xl">
+    <main class="container mx-auto p-3 max-w-4xl">
 
         <!-- 1. 報價頁面 (Quote Page) -->
         <section id="tab-quote" class="tab-content active space-y-4">
-            <div class="bg-white p-5 rounded-xl shadow-sm space-y-4">
-                <h3 class="font-bold border-l-4 border-blue-500 pl-2 text-blue-700">客戶資訊</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <input type="text" id="q-clientName" placeholder="客戶姓名" class="border p-2 rounded-lg w-full focus:ring-2 focus:ring-blue-400 outline-none">
-                    <input type="tel" id="q-clientPhone" placeholder="聯絡電話" class="border p-2 rounded-lg w-full focus:ring-2 focus:ring-blue-400 outline-none">
-                    <input type="text" id="q-address" placeholder="施工地址" class="md:col-span-2 border p-2 rounded-lg w-full focus:ring-2 focus:ring-blue-400 outline-none">
+            <!-- 客戶資訊 -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center gap-2 mb-4 text-blue-700 font-bold border-l-4 border-blue-600 pl-2">
+                    <i data-lucide="user"></i>
+                    <h3>客戶資訊</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-500 ml-1">客戶姓名</label>
+                        <input type="text" id="q-clientName" placeholder="請輸入姓名" class="w-full border border-slate-200 p-2.5 rounded-xl outline-none transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-500 ml-1">聯絡電話</label>
+                        <input type="tel" id="q-clientPhone" placeholder="09xx-xxx-xxx" class="w-full border border-slate-200 p-2.5 rounded-xl outline-none transition">
+                    </div>
+                    <div class="space-y-1 md:col-span-2">
+                        <label class="text-xs text-slate-500 ml-1">施工地址</label>
+                        <input type="text" id="q-address" placeholder="請輸入完整的施工地址" class="w-full border border-slate-200 p-2.5 rounded-xl outline-none transition">
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-white p-5 rounded-xl shadow-sm">
+            <!-- 報價清單 -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="font-bold border-l-4 border-blue-500 pl-2 text-blue-700">報價項目清單</h3>
-                    <button onclick="addQuoteItem()" class="text-sm bg-blue-600 text-white px-4 py-2 rounded-full font-bold shadow-sm hover:bg-blue-700 transition">
-                        + 新增項目
+                    <div class="flex items-center gap-2 text-blue-700 font-bold border-l-4 border-blue-600 pl-2">
+                        <i data-lucide="list-checks"></i>
+                        <h3>項目明細</h3>
+                    </div>
+                    <button onclick="addQuoteItem()" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1 hover:bg-blue-100 transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> 新增項目
                     </button>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
+                
+                <div class="overflow-x-auto -mx-4 px-4">
+                    <table class="w-full min-w-[600px]">
                         <thead>
-                            <tr class="text-gray-400 border-b">
-                                <th class="py-2 text-left w-8">#</th>
-                                <th class="py-2 text-left">項目名稱 (下拉或搜尋)</th>
-                                <th class="py-2 text-center w-16">單位</th>
-                                <th class="py-2 text-center w-20">數量</th>
-                                <th class="py-2 text-right w-24">單價</th>
-                                <th class="py-2 text-right w-24">小計</th>
-                                <th class="py-2 w-8"></th>
+                            <tr class="text-slate-400 text-xs border-b">
+                                <th class="pb-2 text-left w-8">#</th>
+                                <th class="pb-2 text-left">項目名稱</th>
+                                <th class="pb-2 text-center w-20">單位</th>
+                                <th class="pb-2 text-center w-20">數量</th>
+                                <th class="pb-2 text-right w-28">單價</th>
+                                <th class="pb-2 text-right w-28">小計</th>
+                                <th class="pb-2 w-10"></th>
                             </tr>
                         </thead>
-                        <tbody id="quote-items-list">
+                        <tbody id="quote-items-list" class="divide-y divide-slate-50">
                             <!-- JS Inject -->
                         </tbody>
                     </table>
                 </div>
-                <div class="mt-6 text-right border-t pt-4">
-                    <span class="text-gray-500 mr-4">總計金額</span>
-                    <span id="q-grand-total" class="text-2xl font-bold text-blue-600">$ 0</span>
+
+                <!-- 費用總結計算 -->
+                <div class="mt-6 space-y-2 border-t pt-4 text-sm">
+                    <div class="flex justify-end gap-10 items-center text-slate-500">
+                        <span>合計</span>
+                        <span id="calc-subtotal" class="w-32 text-right">$ 0</span>
+                    </div>
+                    <div class="flex justify-end gap-10 items-center text-slate-500">
+                        <span>折扣 (減免)</span>
+                        <input type="number" id="q-discount" value="0" onchange="calculateTotal()" class="w-32 text-right border-b border-dashed border-slate-300 outline-none text-red-500 font-medium bg-transparent">
+                    </div>
+                    <div class="flex justify-end gap-10 items-center text-slate-500">
+                        <span>稅額 (5%)</span>
+                        <span id="calc-tax" class="w-32 text-right">$ 0</span>
+                    </div>
+                    <div class="flex justify-end gap-10 items-center mt-4">
+                        <span class="font-bold text-slate-800">總計金額</span>
+                        <span id="q-grand-total" class="text-2xl font-black text-blue-700 w-32 text-right">$ 0</span>
+                    </div>
                 </div>
             </div>
 
-            <button onclick="saveAndShowPreview()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg flex justify-center items-center gap-2 hover:bg-blue-700 active:scale-95 transition">
-                <i data-lucide="file-check"></i> 預覽並產生 PDF
+            <button onclick="saveAndShowPreview()" class="w-full bg-blue-700 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-200 flex justify-center items-center gap-2 hover:bg-blue-800 active:scale-[0.98] transition">
+                <i data-lucide="file-text"></i> 產生報價單 PDF
             </button>
+            
+            <button onclick="resetQuoteForm()" class="w-full text-slate-400 py-2 text-sm hover:text-red-500 transition">清空當前內容</button>
         </section>
 
         <!-- 2. 歷史記錄 (History) -->
         <section id="tab-history" class="tab-content space-y-4">
-            <h2 class="text-xl font-bold text-gray-700 mb-4 px-2">歷史報價記錄</h2>
+            <div class="flex justify-between items-center px-2">
+                <h2 class="text-xl font-bold text-slate-800">歷史報價單</h2>
+                <div class="relative">
+                    <input type="text" id="history-search" oninput="loadHistory()" placeholder="搜尋客戶或地址..." class="pl-8 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm outline-none w-48 md:w-64">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                </div>
+            </div>
             <div id="history-container" class="space-y-3">
                 <!-- JS Inject -->
             </div>
@@ -86,13 +134,27 @@
 
         <!-- 3. 項目庫管理 (Items CRUD) -->
         <section id="tab-items" class="tab-content space-y-4">
-            <div class="flex justify-between items-center px-2">
-                <h2 class="text-xl font-bold text-gray-700">工程項目管理庫</h2>
-                <button onclick="openItemModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm">新增標準項目</button>
+            <div class="flex flex-col gap-4 px-2">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-slate-800">標準項目庫</h2>
+                    <button onclick="openItemModal()" class="bg-green-600 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-sm flex items-center gap-1">
+                        <i data-lucide="plus" class="w-4 h-4"></i> 新增項目
+                    </button>
+                </div>
+                <!-- 匯入匯出按鈕區 -->
+                <div class="flex gap-2">
+                    <button onclick="triggerImport()" class="flex-1 bg-white border border-slate-200 text-slate-600 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 hover:bg-slate-50 transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> 匯入 JSON
+                    </button>
+                    <button onclick="exportItemsToJson()" class="flex-1 bg-white border border-slate-200 text-slate-600 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 hover:bg-slate-50 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> 匯出 JSON
+                    </button>
+                    <input type="file" id="import-file-input" class="hidden" accept=".json" onchange="importItemsFromJson(event)">
+                </div>
             </div>
-            <div class="bg-white rounded-xl shadow-sm overflow-hidden border">
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-200">
                 <table class="w-full text-left">
-                    <thead class="bg-gray-50 text-gray-500 text-xs">
+                    <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
                         <tr>
                             <th class="p-4">項目說明</th>
                             <th class="p-4 w-20">單位</th>
@@ -100,7 +162,7 @@
                             <th class="p-4 w-20">操作</th>
                         </tr>
                     </thead>
-                    <tbody id="base-items-list">
+                    <tbody id="base-items-list" class="divide-y divide-slate-100">
                         <!-- JS Inject -->
                     </tbody>
                 </table>
@@ -109,137 +171,196 @@
 
         <!-- 4. 設定頁面 (Settings) -->
         <section id="tab-settings" class="tab-content space-y-4">
-            <h2 class="text-xl font-bold text-gray-700 px-2">系統設定</h2>
-            <div class="bg-white p-6 rounded-xl shadow-sm border space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-600 mb-1">PDF 報價單標題</label>
-                    <input type="text" id="set-companyName" placeholder="例如：蕭大專業水電工程" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-gray-300 outline-none">
+            <h2 class="text-xl font-bold text-slate-800 px-2">系統設定</h2>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                <div class="space-y-4">
+                    <h4 class="font-bold text-slate-700 flex items-center gap-2"><i data-lucide="building" class="w-4 h-4"></i> 公司抬頭資訊</h4>
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-500">報價單標題 (公司名)</label>
+                        <input type="text" id="set-companyName" class="w-full border p-2.5 rounded-xl outline-none bg-slate-50 focus:bg-white transition">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-xs text-slate-500">公司電話</label>
+                            <input type="text" id="set-companyPhone" class="w-full border p-2.5 rounded-xl outline-none bg-slate-50 focus:bg-white transition">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs text-slate-500">統一編號 (選填)</label>
+                            <input type="text" id="set-companyTaxId" class="w-full border p-2.5 rounded-xl outline-none bg-slate-50 focus:bg-white transition">
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-500">通訊地址</label>
+                        <input type="text" id="set-companyAddress" class="w-full border p-2.5 rounded-xl outline-none bg-slate-50 focus:bg-white transition">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-600 mb-1">聯絡電話 (顯示於 PDF)</label>
-                    <input type="text" id="set-companyPhone" placeholder="09xx-xxx-xxx" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-gray-300 outline-none">
+
+                <div class="pt-4 border-t space-y-4">
+                    <h4 class="font-bold text-slate-700 flex items-center gap-2"><i data-lucide="percent" class="w-4 h-4"></i> 預設稅率</h4>
+                    <div class="flex items-center gap-3">
+                        <input type="number" id="set-defaultTax" class="w-24 border p-2.5 rounded-xl outline-none bg-slate-50 focus:bg-white transition">
+                        <span class="text-slate-500 text-sm">% (通常台灣為 5%)</span>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-600 mb-1">地址 (顯示於 PDF)</label>
-                    <input type="text" id="set-companyAddress" placeholder="通訊地址" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-gray-300 outline-none">
-                </div>
-                <button onclick="saveSettings()" class="w-full bg-gray-800 text-white py-3 rounded-lg font-bold hover:bg-black transition">儲存設定</button>
+
+                <button onclick="saveSettings()" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold hover:bg-black transition shadow-lg">儲存所有設定</button>
             </div>
         </section>
 
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-40 flex justify-around items-center p-2 no-print">
-        <button onclick="switchTab('quote')" class="nav-item flex flex-col items-center p-2 active-nav transition" id="nav-quote">
-            <i data-lucide="file-plus"></i>
-            <span class="text-[10px] mt-1 font-medium">建立報價</span>
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 shadow-2xl z-40 flex justify-around items-center p-2 pb-6 md:pb-2 no-print">
+        <button onclick="switchTab('quote')" class="nav-item flex flex-col items-center p-2 text-blue-600 transition" id="nav-quote">
+            <div class="p-1 rounded-lg transition"><i data-lucide="file-plus"></i></div>
+            <span class="text-[10px] mt-1 font-bold">建立報價</span>
         </button>
-        <button onclick="switchTab('history')" class="nav-item flex flex-col items-center p-2 text-gray-400 transition" id="nav-history">
-            <i data-lucide="history"></i>
-            <span class="text-[10px] mt-1 font-medium">歷史記錄</span>
+        <button onclick="switchTab('history')" class="nav-item flex flex-col items-center p-2 text-slate-400 transition" id="nav-history">
+            <div class="p-1 rounded-lg transition"><i data-lucide="history"></i></div>
+            <span class="text-[10px] mt-1 font-bold">歷史紀錄</span>
         </button>
-        <button onclick="switchTab('items')" class="nav-item flex flex-col items-center p-2 text-gray-400 transition" id="nav-items">
-            <i data-lucide="database"></i>
-            <span class="text-[10px] mt-1 font-medium">項目庫</span>
+        <button onclick="switchTab('items')" class="nav-item flex flex-col items-center p-2 text-slate-400 transition" id="nav-items">
+            <div class="p-1 rounded-lg transition"><i data-lucide="layout-grid"></i></div>
+            <span class="text-[10px] mt-1 font-bold">項目庫</span>
         </button>
-        <button onclick="switchTab('settings')" class="nav-item flex flex-col items-center p-2 text-gray-400 transition" id="nav-settings">
-            <i data-lucide="settings"></i>
-            <span class="text-[10px] mt-1 font-medium">系統設定</span>
+        <button onclick="switchTab('settings')" class="nav-item flex flex-col items-center p-2 text-slate-400 transition" id="nav-settings">
+            <div class="p-1 rounded-lg transition"><i data-lucide="settings"></i></div>
+            <span class="text-[10px] mt-1 font-bold">系統設定</span>
         </button>
     </nav>
 
     <!-- Modal: Add/Edit Base Item -->
-    <div id="item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
-            <h3 id="modal-title" class="text-lg font-bold mb-4">編輯工程項目</h3>
+    <div id="item-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl scale-in">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modal-title" class="text-xl font-black text-slate-800">編輯工程項目</h3>
+                <button onclick="closeItemModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+            </div>
             <input type="hidden" id="edit-item-id">
             <div class="space-y-4">
-                <input type="text" id="m-desc" placeholder="項目說明" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
-                <div class="grid grid-cols-2 gap-3">
-                    <input type="text" id="m-unit" placeholder="單位 (如：式、組)" class="border p-2 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
-                    <input type="number" id="m-price" placeholder="單價" class="border p-2 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                <div class="space-y-1">
+                    <label class="text-xs text-slate-500 font-bold ml-1">項目名稱</label>
+                    <input type="text" id="m-desc" placeholder="例如：PVC管水路拉設" class="w-full border border-slate-200 p-3 rounded-xl outline-none bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-100 transition">
                 </div>
-                <div class="flex gap-2 mt-4">
-                    <button onclick="saveBaseItem()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg font-bold hover:bg-blue-700 transition">儲存</button>
-                    <button onclick="closeItemModal()" class="flex-1 bg-gray-100 text-gray-600 py-2 rounded-lg hover:bg-gray-200 transition">取消</button>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-500 font-bold ml-1">單位</label>
+                        <input type="text" id="m-unit" placeholder="式 / 組 / 米" class="w-full border border-slate-200 p-3 rounded-xl outline-none bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-100 transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-500 font-bold ml-1">預設單價</label>
+                        <input type="number" id="m-price" placeholder="0" class="w-full border border-slate-200 p-3 rounded-xl outline-none bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-100 transition">
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button onclick="saveBaseItem()" class="flex-1 bg-blue-700 text-white py-3 rounded-xl font-bold hover:bg-blue-800 shadow-lg shadow-blue-100 transition">儲存項目</button>
+                    <button onclick="closeItemModal()" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-xl font-bold hover:bg-slate-200 transition">取消</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- PDF Preview Overlay -->
-    <div id="pdf-overlay" class="hidden fixed inset-0 bg-black/80 z-50 overflow-y-auto p-4">
+    <!-- PDF Preview Overlay (A4 Aspect Ratio) -->
+    <div id="pdf-overlay" class="hidden fixed inset-0 bg-slate-900/90 z-50 overflow-y-auto p-4 md:p-8">
         <div class="max-w-4xl mx-auto">
-            <div class="flex justify-between items-center text-white mb-4">
-                <h3 class="font-bold">報價單預覽</h3>
-                <div class="flex gap-2">
-                    <button onclick="generatePDF()" class="bg-green-600 px-4 py-2 rounded-lg font-bold text-sm shadow hover:bg-green-700">確認並下載 PDF</button>
-                    <button onclick="closePdfPreview()" class="bg-red-500 px-4 py-2 rounded-lg font-bold text-sm shadow hover:bg-red-600">關閉</button>
+            <div class="flex flex-col md:flex-row justify-between items-center text-white mb-6 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-blue-600 rounded-lg"><i data-lucide="file-check"></i></div>
+                    <h3 class="font-bold text-lg">報價單預覽</h3>
+                </div>
+                <div class="flex gap-3 w-full md:w-auto">
+                    <button onclick="generatePDF()" class="flex-1 md:flex-none bg-green-500 px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg hover:bg-green-600 transition">下載 PDF</button>
+                    <button onclick="closePdfPreview()" class="flex-1 md:flex-none bg-white/10 px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-white/20 transition border border-white/20">關閉</button>
                 </div>
             </div>
-            <!-- The PDF Content -->
-            <div id="pdf-render-area" class="bg-white p-12 text-black shadow-2xl min-h-[1122px] w-[794px] mx-auto overflow-hidden">
-                <div class="flex justify-between items-start border-b-4 border-blue-600 pb-6 mb-8">
-                    <div>
-                        <h1 id="pdf-header-name" class="text-3xl font-black text-blue-800 tracking-wider">工程報價單</h1>
-                        <p class="text-sm mt-2 text-gray-500 font-medium">日期：<span id="pdf-date"></span></p>
-                        <p class="text-sm text-gray-500 font-medium">單號：<span id="pdf-no"></span></p>
-                    </div>
-                    <div class="text-right">
-                        <h2 id="pdf-comp-name" class="font-bold text-xl"></h2>
-                        <p id="pdf-comp-phone" class="text-sm"></p>
-                        <p id="pdf-comp-addr" class="text-sm"></p>
-                    </div>
-                </div>
 
-                <div class="grid grid-cols-2 gap-8 mb-10">
-                    <div class="bg-gray-50 p-4 rounded-lg border">
-                        <p class="text-[10px] text-gray-400 font-bold uppercase mb-1">客戶資訊 Client Info</p>
-                        <p id="pdf-c-name" class="font-bold text-lg"></p>
-                        <p id="pdf-c-phone" class="text-gray-600"></p>
-                    </div>
-                    <div class="bg-gray-50 p-4 rounded-lg border">
-                        <p class="text-[10px] text-gray-400 font-bold uppercase mb-1">施工地點 Site Address</p>
-                        <p id="pdf-c-addr" class="text-sm leading-relaxed"></p>
-                    </div>
-                </div>
-
-                <table class="w-full mb-10 text-sm">
-                    <thead>
-                        <tr class="bg-gray-800 text-white">
-                            <th class="p-3 text-left w-12">項次</th>
-                            <th class="p-3 text-left">工程項目說明</th>
-                            <th class="p-3 text-center w-16">單位</th>
-                            <th class="p-3 text-center w-16">數量</th>
-                            <th class="p-3 text-right w-24">單價</th>
-                            <th class="p-3 text-right w-24">小計</th>
-                        </tr>
-                    </thead>
-                    <tbody id="pdf-table-body">
-                        <!-- JS Inject -->
-                    </tbody>
-                </table>
-
-                <div class="flex justify-end mt-10">
-                    <div class="w-1/3 border-t-2 border-black pt-4">
-                        <div class="flex justify-between font-bold text-xl">
-                            <span>總計金額</span>
-                            <span id="pdf-grand-total" class="text-blue-700"></span>
+            <!-- The PDF Content Wrapper -->
+            <div class="bg-slate-200 p-1 md:p-4 rounded-lg overflow-x-auto no-scrollbar">
+                <div id="pdf-render-area" class="bg-white p-10 text-black shadow-2xl w-[210mm] min-h-[297mm] mx-auto overflow-hidden">
+                    <div class="flex justify-between items-start border-b-4 border-slate-800 pb-8 mb-8">
+                        <div>
+                            <h1 class="text-4xl font-black text-slate-900 tracking-tighter mb-2">QUOTATION</h1>
+                            <h2 class="text-xl font-bold text-slate-600">工程報價單</h2>
+                            <div class="mt-6 space-y-1 text-sm">
+                                <p class="text-slate-400 font-bold uppercase text-[10px]">報價單編號 Quote No.</p>
+                                <p id="pdf-no" class="font-mono font-bold"></p>
+                                <p class="text-slate-400 font-bold uppercase text-[10px] mt-2">日期 Date</p>
+                                <p id="pdf-date" class="font-bold"></p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <h2 id="pdf-comp-name" class="font-black text-2xl text-blue-700"></h2>
+                            <div class="mt-4 space-y-1 text-sm text-slate-600">
+                                <p id="pdf-comp-taxid"></p>
+                                <p id="pdf-comp-phone"></p>
+                                <p id="pdf-comp-addr" class="max-w-[250px] ml-auto"></p>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Footer with Signature -->
-                <div class="mt-32 border-t pt-8 flex justify-between items-end">
-                    <div class="text-xs text-gray-400 leading-6">
-                        <p class="font-bold text-gray-600 mb-1 text-sm underline">備註說明：</p>
-                        <p>1. 本報價單有效期限為開立日起 30 天內。</p>
-                        <p>2. 如確認施工，請於右側簽名後回傳確認。</p>
-                        <p>3. 施工期間如有變更項目，費用另行計算。</p>
+                    <div class="grid grid-cols-2 gap-10 mb-10">
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-black uppercase mb-2 border-b">客戶資訊 Client Information</p>
+                            <p id="pdf-c-name" class="font-bold text-xl mb-1"></p>
+                            <p id="pdf-c-phone" class="text-slate-600 mb-2"></p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-black uppercase mb-2 border-b">施工地點 Site Location</p>
+                            <p id="pdf-c-addr" class="text-sm leading-relaxed font-medium text-slate-700"></p>
+                        </div>
                     </div>
-                    <div class="text-lg font-bold border-b-2 border-black pb-2 px-4 mb-2">
-                        客戶確認簽名：____________________
+
+                    <table class="w-full mb-10 text-sm">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-3 text-left w-12 rounded-tl-lg">項次</th>
+                                <th class="p-3 text-left">工程項目說明</th>
+                                <th class="p-3 text-center w-20">單位</th>
+                                <th class="p-3 text-center w-20">數量</th>
+                                <th class="p-3 text-right w-28">單價</th>
+                                <th class="p-3 text-right w-32 rounded-tr-lg">小計</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pdf-table-body" class="border-b border-slate-200">
+                            <!-- JS Inject -->
+                        </tbody>
+                    </table>
+
+                    <div class="flex justify-end">
+                        <div class="w-1/2 space-y-3">
+                            <div class="flex justify-between text-slate-500 font-medium">
+                                <span>合計 Subtotal</span>
+                                <span id="pdf-subtotal"></span>
+                            </div>
+                            <div class="flex justify-between text-red-500 font-medium">
+                                <span>折扣及減免 Discount</span>
+                                <span id="pdf-discount"></span>
+                            </div>
+                            <div class="flex justify-between text-slate-500 font-medium">
+                                <span>營業稅 Tax (5%)</span>
+                                <span id="pdf-tax"></span>
+                            </div>
+                            <div class="flex justify-between font-black text-2xl pt-4 border-t-4 border-slate-900">
+                                <span>總計 TOTAL</span>
+                                <span id="pdf-grand-total" class="text-blue-700 font-mono"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-20 grid grid-cols-2 gap-20">
+                        <div class="space-y-4">
+                            <p class="text-[10px] text-slate-400 font-black uppercase border-b pb-1">條款與備註 Terms</p>
+                            <div class="text-[11px] text-slate-500 leading-relaxed space-y-1">
+                                <p>1. 本報價單有效期限為開立日起 30 天內。</p>
+                                <p>2. 確認後請回傳簽章，定金為總額之 30%。</p>
+                                <p>3. 完工後提供一年工程保固（人為因素除外）。</p>
+                                <p>4. 施工期間如有增減項目，依實作實算調整。</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col justify-end items-center space-y-10">
+                            <div class="w-full border-b border-slate-300 pb-2 text-center text-xs text-slate-400">客戶簽署 (簽名或蓋章)</div>
+                            <div class="w-full border-b border-slate-300 pb-2 text-center text-xs text-slate-400">工程承包單位簽章</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -255,14 +376,17 @@
         let currentQuoteItems = [];
         let baseItems = [];
         let appSettings = {
-            companyName: '蕭大專業水電工程',
+            companyName: '您的水電工程行',
             companyPhone: '09xx-xxx-xxx',
-            companyAddress: '請至設定頁面更改地址'
+            companyTaxId: '',
+            companyAddress: '請在設定中更新地址',
+            defaultTax: 5
         };
+        let editQuoteId = null;
 
         // --- IndexedDB 初始化 ---
         const initDB = () => {
-            const req = indexedDB.open('SmartPlumbingDB', 2);
+            const req = indexedDB.open('ProPlumbingEstimatorDB', 3);
             req.onupgradeneeded = (e) => {
                 const db = e.target.result;
                 if (!db.objectStoreNames.contains('base_items')) db.createObjectStore('base_items', { keyPath: 'id', autoIncrement: true });
@@ -280,14 +404,16 @@
         // --- 頁面切換 ---
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active-nav', 'text-blue-600'));
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.add('text-gray-400'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('text-blue-600'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.add('text-slate-400'));
             
             document.getElementById(`tab-${tabId}`).classList.add('active');
             const nav = document.getElementById(`nav-${tabId}`);
-            nav.classList.add('active-nav', 'text-blue-600');
-            nav.classList.remove('text-gray-400');
+            nav.classList.add('text-blue-600');
+            nav.classList.remove('text-slate-400');
+            
             lucide.createIcons();
+            if(tabId === 'history') loadHistory();
         }
 
         // --- 報價邏輯 ---
@@ -296,51 +422,55 @@
             renderQuoteItems();
         }
 
+        function calculateTotal() {
+            let subtotal = 0;
+            currentQuoteItems.forEach(item => {
+                subtotal += (item.qty * item.price);
+            });
+            
+            const discount = parseFloat(document.getElementById('q-discount').value) || 0;
+            const taxedAmount = subtotal - discount;
+            const tax = Math.round(taxedAmount * (appSettings.defaultTax / 100));
+            const grandTotal = taxedAmount + tax;
+
+            document.getElementById('calc-subtotal').innerText = `$ ${subtotal.toLocaleString()}`;
+            document.getElementById('calc-tax').innerText = `$ ${tax.toLocaleString()}`;
+            document.getElementById('q-grand-total').innerText = `$ ${grandTotal.toLocaleString()}`;
+            
+            return { subtotal, tax, discount, grandTotal };
+        }
+
         function renderQuoteItems() {
             const container = document.getElementById('quote-items-list');
             container.innerHTML = '';
-            let grandTotal = 0;
-
-            // 產生數量選單的 HTML
-            const getQtyOptions = (selected) => {
-                let options = '';
-                for (let i = 1; i <= 50; i++) {
-                    options += `<option value="${i}" ${selected == i ? 'selected' : ''}>${i}</option>`;
-                }
-                return options;
-            };
 
             currentQuoteItems.forEach((item, idx) => {
-                const subtotal = item.qty * item.price;
-                grandTotal += subtotal;
                 const tr = document.createElement('tr');
-                tr.className = "border-b hover:bg-blue-50/30 transition";
+                tr.className = "hover:bg-blue-50/50 transition-colors";
                 tr.innerHTML = `
-                    <td class="py-4 text-gray-400 text-xs">${idx + 1}</td>
-                    <td class="py-2">
+                    <td class="py-4 text-slate-300 text-xs">${idx + 1}</td>
+                    <td class="py-2 pr-2">
                         <input type="text" list="base-items-datalist" value="${item.description}" 
                             onchange="onQuoteItemNameChange(${idx}, this.value)" 
-                            class="w-full border p-1 rounded focus:ring-1 focus:ring-blue-300 outline-none text-sm font-medium" placeholder="點擊選擇或搜尋">
+                            class="w-full bg-transparent border-b border-transparent focus:border-blue-400 p-1 outline-none text-sm font-bold" placeholder="輸入項目或搜尋...">
                     </td>
                     <td class="py-2">
-                        <input type="text" value="${item.unit}" onchange="updateQItem(${idx}, 'unit', this.value)" class="w-full text-center border p-1 rounded outline-none text-xs">
-                    </td>
-                    <td class="py-2 px-1">
-                        <select onchange="updateQItem(${idx}, 'qty', this.value)" class="w-full border p-1 rounded bg-white text-center text-sm">
-                            ${getQtyOptions(item.qty)}
-                        </select>
+                        <input type="text" value="${item.unit}" onchange="updateQItem(${idx}, 'unit', this.value)" class="w-full text-center bg-transparent border-b border-transparent focus:border-blue-400 p-1 outline-none text-xs text-slate-500">
                     </td>
                     <td class="py-2">
-                        <input type="number" value="${item.price}" onchange="updateQItem(${idx}, 'price', this.value)" class="w-full text-right border p-1 rounded outline-none text-sm">
+                        <input type="number" value="${item.qty}" onchange="updateQItem(${idx}, 'qty', this.value)" class="w-full text-center bg-transparent border-b border-transparent focus:border-blue-400 p-1 outline-none text-sm font-medium">
                     </td>
-                    <td class="py-4 text-right font-bold text-blue-600">$${subtotal.toLocaleString()}</td>
-                    <td class="py-4 text-right">
-                        <button onclick="removeQItem(${idx})" class="text-red-300 hover:text-red-500 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    <td class="py-2">
+                        <input type="number" value="${item.price}" onchange="updateQItem(${idx}, 'price', this.value)" class="w-full text-right bg-transparent border-b border-transparent focus:border-blue-400 p-1 outline-none text-sm font-medium">
+                    </td>
+                    <td class="py-4 text-right font-black text-slate-700">$${(item.qty * item.price).toLocaleString()}</td>
+                    <td class="py-4 text-center">
+                        <button onclick="removeQItem(${idx})" class="text-slate-300 hover:text-red-500 transition-colors"><i data-lucide="minus-circle" class="w-4 h-4"></i></button>
                     </td>
                 `;
                 container.appendChild(tr);
             });
-            document.getElementById('q-grand-total').innerText = `$ ${grandTotal.toLocaleString()}`;
+            calculateTotal();
             lucide.createIcons();
         }
 
@@ -366,21 +496,36 @@
             renderQuoteItems();
         }
 
+        function resetQuoteForm() {
+            if(!confirm('確定要清空當前報價單嗎？')) return;
+            editQuoteId = null;
+            document.getElementById('q-clientName').value = '';
+            document.getElementById('q-clientPhone').value = '';
+            document.getElementById('q-address').value = '';
+            document.getElementById('q-discount').value = 0;
+            currentQuoteItems = [];
+            addQuoteItem();
+        }
+
         // --- 項目庫 CRUD ---
         function openItemModal(id = null) {
-            document.getElementById('item-modal').classList.remove('hidden');
+            const modal = document.getElementById('item-modal');
+            modal.classList.remove('hidden');
             if (id) {
                 const item = baseItems.find(i => i.id === id);
+                document.getElementById('modal-title').innerText = '編輯工程項目';
                 document.getElementById('edit-item-id').value = id;
                 document.getElementById('m-desc').value = item.description;
                 document.getElementById('m-unit').value = item.unit;
                 document.getElementById('m-price').value = item.price;
             } else {
+                document.getElementById('modal-title').innerText = '新增標準項目';
                 document.getElementById('edit-item-id').value = '';
                 document.getElementById('m-desc').value = '';
                 document.getElementById('m-unit').value = '式';
                 document.getElementById('m-price').value = '';
             }
+            lucide.createIcons();
         }
 
         function closeItemModal() { document.getElementById('item-modal').classList.add('hidden'); }
@@ -392,7 +537,7 @@
                 unit: document.getElementById('m-unit').value,
                 price: parseFloat(document.getElementById('m-price').value) || 0
             };
-            if(!item.description) return alert('請輸入項目說明');
+            if(!item.description) return;
             const tx = db.transaction(['base_items'], 'readwrite');
             const store = tx.objectStore('base_items');
             if (id) {
@@ -404,14 +549,32 @@
             tx.oncomplete = () => { loadBaseItems(); closeItemModal(); };
         }
 
+        /**
+         * 項目庫刪除功能修正
+         * 確保正確讀取 ID 並在完成後更新介面
+         */
         function deleteBaseItem(id) {
-            if (!confirm('確定刪除此項目？')) return;
-            const tx = db.transaction(['base_items'], 'readwrite');
-            tx.objectStore('base_items').delete(id);
-            tx.oncomplete = loadBaseItems;
+            if (id === undefined || id === null) return;
+            if (!confirm('確定要從項目庫中刪除此工程項目嗎？')) return;
+            
+            // IndexedDB 刪除操作需使用正確類型的主鍵
+            const deleteId = Number(id);
+            const transaction = db.transaction(['base_items'], 'readwrite');
+            const objectStore = transaction.objectStore('base_items');
+            
+            const request = objectStore.delete(deleteId);
+            
+            transaction.oncomplete = () => {
+                loadBaseItems(); // 刪除完成後刷新清單
+            };
+            
+            transaction.onerror = (event) => {
+                console.error("項目刪除事務出錯:", event.target.error);
+            };
         }
 
         function loadBaseItems() {
+            if (!db) return;
             const tx = db.transaction(['base_items'], 'readonly');
             tx.objectStore('base_items').getAll().onsuccess = (e) => {
                 baseItems = e.target.result;
@@ -421,14 +584,14 @@
                 datalist.innerHTML = '';
                 baseItems.forEach(i => {
                     const tr = document.createElement('tr');
-                    tr.className = "border-b text-sm hover:bg-gray-50 transition";
+                    tr.className = "hover:bg-slate-50 transition-colors";
                     tr.innerHTML = `
-                        <td class="p-4 font-bold text-gray-700">${i.description}</td>
-                        <td class="p-4 text-gray-500">${i.unit}</td>
-                        <td class="p-4 font-medium">$${i.price.toLocaleString()}</td>
-                        <td class="p-4 flex gap-3">
-                            <button onclick="openItemModal(${i.id})" class="text-blue-500 hover:text-blue-700 transition"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                            <button onclick="deleteBaseItem(${i.id})" class="text-red-400 hover:text-red-600 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        <td class="p-4 font-bold text-slate-700">${i.description}</td>
+                        <td class="p-4 text-slate-500 text-sm">${i.unit}</td>
+                        <td class="p-4 font-mono font-bold text-blue-600">$${i.price.toLocaleString()}</td>
+                        <td class="p-4 flex gap-4">
+                            <button onclick="openItemModal(${i.id})" class="text-blue-500 hover:text-blue-700"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                            <button onclick="deleteBaseItem(${i.id})" class="text-slate-300 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </td>
                     `;
                     list.appendChild(tr);
@@ -440,17 +603,87 @@
             };
         }
 
+        // --- 項目庫匯入與匯出 (JSON) ---
+        function triggerImport() {
+            document.getElementById('import-file-input').click();
+        }
+
+        function importItemsFromJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data)) throw new Error('資料格式必須為陣列');
+                    
+                    const tx = db.transaction(['base_items'], 'readwrite');
+                    const store = tx.objectStore('base_items');
+                    
+                    let count = 0;
+                    data.forEach(item => {
+                        const mappedItem = {
+                            description: item["項目"] || "未命名項目",
+                            unit: item["單位"] || "式",
+                            price: parseFloat(item["單價 (NTD)"]) || 0
+                        };
+                        store.add(mappedItem);
+                        count++;
+                    });
+
+                    tx.oncomplete = () => {
+                        alert(`成功匯入 ${count} 個項目！`);
+                        loadBaseItems();
+                        event.target.value = ''; 
+                    };
+                } catch (err) {
+                    alert('匯入失敗：' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportItemsToJson() {
+            const tx = db.transaction(['base_items'], 'readonly');
+            tx.objectStore('base_items').getAll().onsuccess = (e) => {
+                const items = e.target.result;
+                if (items.length === 0) return alert('項目庫目前沒有資料可供匯出');
+
+                const exportData = items.map(i => ({
+                    "項目": i.description,
+                    "單位": i.unit,
+                    "單價 (NTD)": i.price
+                }));
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `水電材料庫_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            };
+        }
+
         // --- 設定管理 ---
         function saveSettings() {
-            appSettings.companyName = document.getElementById('set-companyName').value;
-            appSettings.companyPhone = document.getElementById('set-companyPhone').value;
-            appSettings.companyAddress = document.getElementById('set-companyAddress').value;
+            appSettings = {
+                companyName: document.getElementById('set-companyName').value,
+                companyPhone: document.getElementById('set-companyPhone').value,
+                companyTaxId: document.getElementById('set-companyTaxId').value,
+                companyAddress: document.getElementById('set-companyAddress').value,
+                defaultTax: parseInt(document.getElementById('set-defaultTax').value) || 0
+            };
             const tx = db.transaction(['settings'], 'readwrite');
             tx.objectStore('settings').put({ key: 'app_config', val: appSettings });
             tx.oncomplete = () => {
                 document.getElementById('app-title').innerText = appSettings.companyName;
-                alert('系統設定已更新！');
-            }
+                calculateTotal();
+                alert('系統設定已成功儲存！');
+            };
         }
 
         function loadSettings() {
@@ -459,60 +692,75 @@
                     appSettings = e.target.result.val;
                     document.getElementById('set-companyName').value = appSettings.companyName;
                     document.getElementById('set-companyPhone').value = appSettings.companyPhone;
+                    document.getElementById('set-companyTaxId').value = appSettings.companyTaxId || '';
                     document.getElementById('set-companyAddress').value = appSettings.companyAddress;
+                    document.getElementById('set-defaultTax').value = appSettings.defaultTax;
                     document.getElementById('app-title').innerText = appSettings.companyName;
                 }
             };
         }
 
-        // --- PDF 產生與預覽 ---
+        // --- PDF 預覽與儲存 ---
         function saveAndShowPreview() {
             const clientName = document.getElementById('q-clientName').value;
-            if (!clientName || currentQuoteItems.length === 0) return alert('請填寫客戶姓名並至少新增一個項目');
+            if (!clientName || currentQuoteItems.length === 0) return alert('請填寫客戶姓名並至少新增一個工程項目');
 
+            const totals = calculateTotal();
             const now = new Date();
-            const quote = {
+            const quoteData = {
                 clientName: clientName,
                 clientPhone: document.getElementById('q-clientPhone').value,
                 address: document.getElementById('q-address').value,
                 items: JSON.parse(JSON.stringify(currentQuoteItems)),
                 date: now.toLocaleDateString(),
                 timestamp: now.getTime(),
-                total: currentQuoteItems.reduce((s, i) => s + (i.qty * i.price), 0)
+                subtotal: totals.subtotal,
+                discount: totals.discount,
+                tax: totals.tax,
+                total: totals.grandTotal
             };
 
-            // Save to History DB
-            db.transaction(['quotes'], 'readwrite').objectStore('quotes').add(quote);
+            const tx = db.transaction(['quotes'], 'readwrite');
+            const store = tx.objectStore('quotes');
+            if(editQuoteId) {
+                quoteData.id = editQuoteId;
+                store.put(quoteData);
+            } else {
+                store.add(quoteData);
+            }
 
-            // Populate Preview Area
             document.getElementById('pdf-comp-name').innerText = appSettings.companyName;
+            document.getElementById('pdf-comp-taxid').innerText = appSettings.companyTaxId ? '統編：' + appSettings.companyTaxId : '';
             document.getElementById('pdf-comp-phone').innerText = '電話：' + appSettings.companyPhone;
             document.getElementById('pdf-comp-addr').innerText = '地址：' + appSettings.companyAddress;
-            document.getElementById('pdf-c-name').innerText = quote.clientName;
-            document.getElementById('pdf-c-phone').innerText = quote.clientPhone;
-            document.getElementById('pdf-c-addr').innerText = quote.address;
-            document.getElementById('pdf-date').innerText = quote.date;
-            document.getElementById('pdf-no').innerText = 'QT-' + quote.timestamp.toString().slice(-6);
+            document.getElementById('pdf-c-name').innerText = quoteData.clientName;
+            document.getElementById('pdf-c-phone').innerText = quoteData.clientPhone;
+            document.getElementById('pdf-c-addr').innerText = quoteData.address;
+            document.getElementById('pdf-date').innerText = quoteData.date;
+            document.getElementById('pdf-no').innerText = 'QT-' + quoteData.timestamp.toString().slice(-8);
             
             const tbody = document.getElementById('pdf-table-body');
             tbody.innerHTML = '';
-            quote.items.forEach((item, idx) => {
+            quoteData.items.forEach((item, idx) => {
                 const tr = document.createElement('tr');
-                tr.className = "border-b border-gray-100";
+                tr.className = "border-b border-slate-100";
                 tr.innerHTML = `
-                    <td class="p-3 text-gray-400">${idx + 1}</td>
-                    <td class="p-3 font-medium">${item.description}</td>
+                    <td class="p-3 text-slate-400 text-xs">${idx + 1}</td>
+                    <td class="p-3 font-bold">${item.description}</td>
                     <td class="p-3 text-center">${item.unit}</td>
-                    <td class="p-3 text-center">${item.qty}</td>
-                    <td class="p-3 text-right">$${item.price.toLocaleString()}</td>
-                    <td class="p-3 text-right font-bold">$${(item.qty * item.price).toLocaleString()}</td>
+                    <td class="p-3 text-center font-mono">${item.qty}</td>
+                    <td class="p-3 text-right font-mono">$${item.price.toLocaleString()}</td>
+                    <td class="p-3 text-right font-mono font-bold">$${(item.qty * item.price).toLocaleString()}</td>
                 `;
                 tbody.appendChild(tr);
             });
-            document.getElementById('pdf-grand-total').innerText = `$ ${quote.total.toLocaleString()}`;
+            
+            document.getElementById('pdf-subtotal').innerText = `$ ${quoteData.subtotal.toLocaleString()}`;
+            document.getElementById('pdf-discount').innerText = `- $ ${quoteData.discount.toLocaleString()}`;
+            document.getElementById('pdf-tax').innerText = `$ ${quoteData.tax.toLocaleString()}`;
+            document.getElementById('pdf-grand-total').innerText = `$ ${quoteData.total.toLocaleString()}`;
             
             document.getElementById('pdf-overlay').classList.remove('hidden');
-            loadHistory();
         }
 
         function closePdfPreview() { document.getElementById('pdf-overlay').classList.add('hidden'); }
@@ -522,29 +770,47 @@
             const name = document.getElementById('pdf-c-name').innerText;
             const opt = {
                 margin: 0,
-                filename: `水電報價單_${name}_${new Date().toISOString().slice(0,10)}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
+                filename: `報價單_${name}_${new Date().toISOString().slice(0,10)}.pdf`,
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 3, useCORS: true, letterRendering: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
             html2pdf().set(opt).from(element).save();
         }
 
+        // --- 歷史紀錄處理 ---
         function loadHistory() {
             if (!db) return;
+            const search = document.getElementById('history-search').value.toLowerCase();
             db.transaction(['quotes'], 'readonly').objectStore('quotes').getAll().onsuccess = (e) => {
-                const list = e.target.result.reverse();
+                let list = e.target.result.reverse();
+                if(search) {
+                    list = list.filter(q => q.clientName.toLowerCase().includes(search) || q.address.toLowerCase().includes(search));
+                }
                 const container = document.getElementById('history-container');
-                container.innerHTML = list.length ? '' : '<p class="text-center text-gray-400 py-10">尚無歷史報價記錄</p>';
+                container.innerHTML = list.length ? '' : '<div class="text-center py-20 text-slate-400 bg-white rounded-2xl border border-dashed"><p>尚無符合的報價紀錄</p></div>';
+                
                 list.forEach(q => {
                     const div = document.createElement('div');
-                    div.className = "bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-600 flex justify-between items-center hover:bg-gray-50 transition cursor-pointer";
+                    div.className = "bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center hover:border-blue-300 transition-all cursor-pointer group";
+                    div.onclick = (event) => {
+                        if(event.target.closest('button')) return;
+                        editHistoryQuote(q);
+                    };
                     div.innerHTML = `
-                        <div>
-                            <p class="font-bold text-gray-800">${q.clientName}</p>
-                            <p class="text-xs text-gray-400">${q.date} · $${q.total.toLocaleString()}</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                <i data-lucide="file-text"></i>
+                            </div>
+                            <div>
+                                <p class="font-black text-slate-800">${q.clientName}</p>
+                                <p class="text-xs text-slate-400 font-medium">${q.date} · $${q.total.toLocaleString()}</p>
+                            </div>
                         </div>
-                        <button class="text-blue-500"><i data-lucide="chevron-right"></i></button>
+                        <div class="flex gap-2">
+                             <button onclick="deleteHistoryQuote(${q.id})" class="p-2 text-slate-300 hover:text-red-500 transition-colors"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                             <div class="p-2 text-slate-300 group-hover:text-blue-600 transition-colors"><i data-lucide="chevron-right"></i></div>
+                        </div>
                     `;
                     container.appendChild(div);
                 });
@@ -552,10 +818,29 @@
             };
         }
 
+        function editHistoryQuote(quote) {
+            editQuoteId = quote.id;
+            document.getElementById('q-clientName').value = quote.clientName;
+            document.getElementById('q-clientPhone').value = quote.clientPhone;
+            document.getElementById('q-address').value = quote.address;
+            document.getElementById('q-discount').value = quote.discount || 0;
+            currentQuoteItems = quote.items;
+            renderQuoteItems();
+            switchTab('quote');
+        }
+
+        function deleteHistoryQuote(id) {
+            if(!confirm('確定要永久刪除這筆報價紀錄嗎？')) return;
+            const tx = db.transaction(['quotes'], 'readwrite');
+            tx.objectStore('quotes').delete(id);
+            tx.oncomplete = loadHistory;
+        }
+
         // --- 啟動 ---
         window.onload = () => {
             initDB();
             addQuoteItem(); 
+            lucide.createIcons();
         };
     </script>
 </body>
